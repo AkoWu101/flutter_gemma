@@ -16,9 +16,9 @@ Includes support for Gemma 3 Nano models with optimized MediaPipe GenAI v0.10.33
   s.source           = { :path => '.' }
   s.source_files = 'Classes/*.swift'
   s.dependency 'Flutter'
-  s.dependency 'MediaPipeTasksGenAI', '= 0.10.33'
-  s.dependency 'MediaPipeTasksGenAIC', '= 0.10.33'
-  s.dependency 'TensorFlowLiteC', '0.0.1-nightly.20250619'
+  s.dependency 'MediaPipeTasksGenAIDynamic', '= 0.10.33'
+  s.dependency 'MediaPipeTasksGenAICDynamic', '= 0.10.33'
+  s.dependency 'TensorFlowLiteCDynamic', '= 0.0.1-nightly.20250619'
   s.platform = :ios, '16.0'
 
   s.pod_target_xcconfig = {

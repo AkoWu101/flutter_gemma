@@ -386,19 +386,26 @@ class FlutterGemmaMobile extends FlutterGemmaPlugin {
         debugPrint(
             '[FlutterGemmaMobile/perf] getApplicationSupportDirectory: ${ffiPathSw.elapsedMilliseconds}ms');
         final ffiClient = LiteRtLmFfiClient();
-        // NPU on Android `.litertlm` restored to 0.13.x parity. The Kotlin
-        // LiteRtLmEngine path was dropped in 0.14.0 (commit 81025da); this
-        // routes the same `Backend::NPU` enum value through LiteRT-LM's C
-        // API. A Qualcomm QNN / Google Tensor / MediaTek dispatch lib must
-        // be present on the device — without one, engine_create fails with
-        // a dispatch error from LiteRT-LM. iOS .litertlm: upstream LiteRT-LM
-        // disables NPU via LITERT_DISABLE_NPU at build time; engine_create
-        // returns a clean Backend::NPU not supported error.
         final backend = switch (preferredBackend) {
           PreferredBackend.cpu => 'cpu',
           PreferredBackend.gpu || null => 'gpu',
           PreferredBackend.npu => 'npu',
         };
+        // On Android, tell LiteRT-LM where to find bundled NPU dispatch
+        // libraries (libLiteRtDispatch_Qualcomm.so, _MediaTek.so,
+        // _GoogleTensor.so). Without this, LiteRT-LM searches the model
+        // directory and fails per-subgraph with ~50 error logs.
+        String? dispatchLibDir;
+        if (Platform.isAndroid) {
+          try {
+            const channel = MethodChannel('flutter_gemma_bundled');
+            dispatchLibDir =
+                await channel.invokeMethod<String>('getNativeLibraryDir');
+          } catch (e) {
+            debugPrint(
+                '[FlutterGemmaMobile] getNativeLibraryDir failed: $e');
+          }
+        }
         final beforeInit = ffiPathSw.elapsedMilliseconds;
         await ffiClient.initialize(
           modelPath: modelPath,
@@ -409,6 +416,7 @@ class FlutterGemmaMobile extends FlutterGemmaPlugin {
           maxNumImages: supportImage ? (maxNumImages ?? 1) : 0,
           enableAudio: supportAudio,
           enableSpeculativeDecoding: enableSpeculativeDecoding,
+          dispatchLibDir: dispatchLibDir,
         );
         debugPrint(
             '[FlutterGemmaMobile/perf] ffiClient.initialize total: ${ffiPathSw.elapsedMilliseconds - beforeInit}ms');

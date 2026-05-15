@@ -283,6 +283,7 @@ class LiteRtLmFfiClient {
     int maxNumImages = 0,
     bool enableAudio = false,
     bool? enableSpeculativeDecoding,
+    String? dispatchLibDir,
   }) async {
     final initSw = Stopwatch()..start();
     _ensureBindings();
@@ -322,6 +323,13 @@ class LiteRtLmFfiClient {
         // Sets cache dir on main, vision, and audio executors (C API patched)
         b.litert_lm_engine_settings_set_cache_dir(settings, cacheDirPtr.cast());
         calloc.free(cacheDirPtr);
+      }
+
+      if (dispatchLibDir != null) {
+        final dispatchLibDirPtr = dispatchLibDir.toNativeUtf8();
+        b.litert_lm_engine_settings_set_litert_dispatch_lib_dir(
+            settings, dispatchLibDirPtr.cast());
+        calloc.free(dispatchLibDirPtr);
       }
 
       if (maxNumImages > 0) {

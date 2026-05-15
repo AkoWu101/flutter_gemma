@@ -259,6 +259,27 @@ class LiteRtLmBindings {
           void Function(
               ffi.Pointer<LiteRtLmEngineSettings>, ffi.Pointer<ffi.Char>)>();
 
+  void litert_lm_engine_settings_set_litert_dispatch_lib_dir(
+    ffi.Pointer<LiteRtLmEngineSettings> settings,
+    ffi.Pointer<ffi.Char> lib_dir,
+  ) {
+    return _litert_lm_engine_settings_set_litert_dispatch_lib_dir(
+      settings,
+      lib_dir,
+    );
+  }
+
+  late final _litert_lm_engine_settings_set_litert_dispatch_lib_dirPtr =
+      _lookup<
+              ffi.NativeFunction<
+                  ffi.Void Function(ffi.Pointer<LiteRtLmEngineSettings>,
+                      ffi.Pointer<ffi.Char>)>>(
+          'litert_lm_engine_settings_set_litert_dispatch_lib_dir');
+  late final _litert_lm_engine_settings_set_litert_dispatch_lib_dir =
+      _litert_lm_engine_settings_set_litert_dispatch_lib_dirPtr.asFunction<
+          void Function(
+              ffi.Pointer<LiteRtLmEngineSettings>, ffi.Pointer<ffi.Char>)>();
+
   void litert_lm_engine_settings_set_activation_data_type(
     ffi.Pointer<LiteRtLmEngineSettings> settings,
     int activation_data_type_int,

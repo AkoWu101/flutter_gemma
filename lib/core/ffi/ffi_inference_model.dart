@@ -67,8 +67,14 @@ class FfiInferenceModel extends InferenceModel {
       );
     }
 
-    if (_createCompleter case Completer<InferenceModelSession> completer) {
-      return completer.future;
+    // Close existing native conversation (and its baked-in systemInstruction)
+    // before creating a new one. Without this, the stale _createCompleter
+    // causes subsequent createSession calls to return the OLD session, ignoring
+    // the new systemInstruction entirely.
+    if (_createCompleter != null) {
+      ffiClient.closeConversation();
+      _session = null;
+      _createCompleter = null;
     }
 
     final completer = _createCompleter = Completer<InferenceModelSession>();
